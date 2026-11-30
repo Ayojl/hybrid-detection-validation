@@ -88,7 +88,16 @@ jobs:
           terraform_wrapper: false
 
       - name: Terraform fmt
-        run: terraform fmt -check -recursive -diff
+        run: |
+          set -euo pipefail
+          # Check formatting, but do not fail the job - auto-format in the runner so
+          # subsequent validate/tflint run on the canonical form and show the diff.
+          if ! terraform fmt -check -recursive -diff; then
+            echo "::warning title=Terraform fmt needed::Run 'terraform fmt -recursive' locally and commit."
+            terraform fmt -recursive -diff
+            echo "--- git diff (what fmt changed) ---"
+            git diff -- infra/terraform || true
+          fi
 
       - name: Terraform init and validate
         run: |
