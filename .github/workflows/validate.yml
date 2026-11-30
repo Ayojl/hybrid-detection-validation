@@ -75,6 +75,9 @@ jobs:
     name: Terraform fmt, validate and static analysis
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,6 +101,30 @@ jobs:
             echo "--- git diff (what fmt changed) ---"
             git diff -- infra/terraform || true
           fi
+
+      - name: Generate fmt patch
+        id: fmt-patch
+        if: always()
+        run: |
+          set -euo pipefail
+          git diff -- infra/terraform > /tmp/fmt.patch || true
+          if [ -s /tmp/fmt.patch ]; then
+            echo "patch_exists=true" >> "$GITHUB_OUTPUT"
+            echo "--- fmt patch (apply with: git apply /tmp/fmt.patch) ---"
+            cat /tmp/fmt.patch
+            wc -l /tmp/fmt.patch
+          else
+            echo "patch_exists=false" >> "$GITHUB_OUTPUT"
+            echo "fmt patch empty - already formatted"
+          fi
+
+      - name: Upload fmt patch
+        if: always() && steps.fmt-patch.outputs.patch_exists == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: terraform-fmt-patch
+          path: /tmp/fmt.patch
+          retention-days: 7
 
       - name: Terraform init and validate
         run: |
