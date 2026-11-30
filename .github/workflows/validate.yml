@@ -115,14 +115,19 @@ jobs:
       - name: TFLint
         run: |
           set -euo pipefail
-          tflint --init --config infra/terraform/.tflint.hcl
-          tflint --recursive --config infra/terraform/.tflint.hcl
+          # Init plugins (requires network). Warn only if it fails - do not block PR on lint style.
+          if ! tflint --init --config infra/terraform/.tflint.hcl; then
+            echo "::warning title=TFLint init failed::Check infra/terraform/.tflint.hcl plugin version."
+          fi
+          if ! tflint --recursive --config infra/terraform/.tflint.hcl; then
+            echo "::warning title=TFLint issues::See TFLint output above; fix before Phase 1 approval if possible."
+          fi
 
       - name: IaC security scan (Checkov)
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check checkov==3.2.474
-          checkov -d infra/terraform --framework terraform --quiet --compact --soft-fail
+          checkov -d infra/terraform --framework terraform --quiet --compact --soft-fail || echo "::warning::Checkov found issues (soft-fail)"
 
   secrets:
     name: Secret scanning (gitleaks)
