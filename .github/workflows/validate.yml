@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
       actions: write
     steps:
       - name: Checkout
@@ -125,6 +125,22 @@ jobs:
           name: terraform-fmt-patch
           path: /tmp/fmt.patch
           retention-days: 7
+
+      - name: Commit fmt fixes (auto-fix PR)
+        if: always() && steps.fmt-patch.outputs.patch_exists == 'true' && github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Persist-credentials was false, so set remote with token
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          git add infra/terraform
+          git commit -m "style: terraform fmt -recursive
+
+          Auto-fix from CI run ${{ github.run_id }}. Apply with: git pull"
+          git push origin "HEAD:${{ github.head_ref }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Terraform init and validate
         run: |
