@@ -53,8 +53,8 @@ resource "azurerm_log_analytics_workspace" "hdv" {
 # Sentinel onboarding. Controlled by var.enable_sentinel so the 31-day trial
 # does not start before Phase 2 is ready (docs/cost-and-licensing.md §3).
 resource "azurerm_sentinel_log_analytics_workspace_onboarding" "hdv" {
-  count              = var.enable_sentinel ? 1 : 0
-  workspace_id       = azurerm_log_analytics_workspace.hdv.id
+  count                        = var.enable_sentinel ? 1 : 0
+  workspace_id                 = azurerm_log_analytics_workspace.hdv.id
   customer_managed_key_enabled = false
 }
 
