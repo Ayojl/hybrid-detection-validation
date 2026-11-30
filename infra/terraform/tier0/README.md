@@ -1,0 +1,7 @@
+# Tier 0 Terraform root module (conditional, Phase 1)
+
+This module is **empty by design** until the owner decides D5: a **dedicated Tier 0 subscription**.
+
+If created, it will hold Arc resources for **DC01/SYNC01 only** and their Activity log export. No CI identity can `plan` or `apply` it - owner only (see docs/adr/0011* and docs/architecture.md §6).
+
+Until then `terraform init -backend=false && terraform validate` on this empty module succeeds trivially in CI, proving the repo layout is correct without requiring credentials.

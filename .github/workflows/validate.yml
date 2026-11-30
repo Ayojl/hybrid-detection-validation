@@ -71,6 +71,50 @@ jobs:
           fi
           python -m pytest -q -p no:cacheprovider tests
 
+  terraform:
+    name: Terraform fmt, validate and static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: Terraform init and validate
+        run: |
+          set -euo pipefail
+          for dir in infra/terraform/workload infra/terraform/tier0; do
+            echo "== $dir =="
+            (cd "$dir" && terraform init -backend=false -input=false && terraform validate)
+          done
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4.1.1
+        with:
+          tflint_version: "v0.66.0"
+
+      - name: TFLint
+        run: |
+          set -euo pipefail
+          tflint --init --config infra/terraform/.tflint.hcl
+          tflint --recursive --config infra/terraform/.tflint.hcl
+
+      - name: IaC security scan (Checkov)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check checkov==3.2.474
+          checkov -d infra/terraform --framework terraform --quiet --compact --soft-fail
+
   secrets:
     name: Secret scanning (gitleaks)
     runs-on: ubuntu-24.04

@@ -18,3 +18,20 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: deps
+
+  # Terraform providers and modules in infra/terraform.
+  - package-ecosystem: terraform
+    directory: /infra/terraform/workload
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: infra
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/tier0
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: infra
