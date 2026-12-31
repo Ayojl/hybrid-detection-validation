@@ -1,0 +1,27 @@
+# Copy to terraform.tfvars (gitignored) and fill in. Never commit the real file.
+# This file is the owner-decided D10 values for Phase 1.
+
+location = "westeurope" # or eastus, etc. - must be one region for workspace, DCRs, Arc
+
+workload_resource_group_name = "rg-hdv-lab-workload"
+arc_resource_group_name      = "rg-hdv-arc-wec01"
+workspace_name               = "law-hdv-lab"
+
+# Keep PerGB2018 so the 31-day Sentinel trial works.
+workspace_sku              = "PerGB2018"
+workspace_retention_days   = 30
+workspace_daily_quota_gb   = 1 # hard guardrail - tune after measuring real Usage (~15-180 MB/day)
+
+budget_amount     = 20 # USD/month - owner decides; alerts at 50/80/90/100%
+budget_start_date = "2026-12-01" # first of the month you plan to `apply`
+
+# Keep false until Phase 2 can onboard WEC01/DC01 the same week the trial starts.
+enable_sentinel = false
+enable_wef_dcr  = false
+
+tags = {
+  project = "hdv"
+  env     = "lab"
+}
+
+alert_email_addresses = ["lab-admin@example.com"] # replace with your lab admin email
