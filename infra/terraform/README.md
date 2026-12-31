@@ -1,7 +1,7 @@
 # Terraform: Azure infrastructure
 
-**Phase 1 - workload module implemented (plan-only).** Tier 0 module is scaffolded empty pending D5.
-No `apply` has been run; state is local and not committed.
+**Phase 1: the workload module is implemented (plan-only).** The Tier 0 module is scaffolded but empty, pending D5.
+No `apply` has run; state is local and not committed.
 
 ## Layout
 
@@ -14,8 +14,8 @@ Contents: `workload/versions.tf`, `workload/variables.tf`, `workload/main.tf`, `
 
 ## Rules
 
-- `terraform apply` is a manual action and runs only after explicit approval on the PR that introduces the `plan`.
-- State and `*.tfvars` are never committed (see `.gitignore`); backend is local for Phase 1 (see `workload/versions.tf` comment for `azurerm` backend when D10 is decided).
-- CI role assignments (Phase 5) will be scoped to the **workspace resource**, never to a resource group, subscription or Arc resource. No such assignments exist yet.
-- CI runs `fmt -check`, `validate -backend=false`, `tflint --init --recursive`, and `checkov` - never `plan` or `apply` (no credentials).
+- `terraform apply` is a manual step and runs only after explicit approval on the PR that introduces the `plan`.
+- State and `*.tfvars` are never committed (see `.gitignore`); backend is local for Phase 1 (see the `workload/versions.tf` comment for the `azurerm` backend once D10 is decided).
+- CI role assignments (Phase 5) will be scoped to the **workspace resource**, never to a resource group, subscription or Arc resource. None exist yet.
+- CI runs `fmt -check`, `validate -backend=false`, `tflint --init --recursive`, and `checkov` — never `plan` or `apply` (no credentials).
 - Cost guardrails are already in code: `daily_quota_gb = 1` (hard cap, `INCONCLUSIVE` when hit), `azurerm_consumption_budget_subscription` with 50/80/90/100% alerts, explicit XPath DCRs (never `All`), tags `project=hdv env=lab`.

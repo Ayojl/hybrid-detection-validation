@@ -1,9 +1,9 @@
 # Safety and Rules of Engagement
 
 > **Phase 0 statement:** no attack simulation has been executed, no Azure resource has been
-> created, no credential has been issued and nothing has been installed in the lab.
+> created, no credential has been issued, and nothing has been installed in the lab.
 
-These rules apply to every scenario, every run and every contributor, including AI assistants.
+These rules apply to every scenario, every run and every contributor — AI assistants included.
 
 ## 1. Authorised scope
 
@@ -15,47 +15,47 @@ These rules apply to every scenario, every run and every contributor, including 
 | University, employer, personal-productivity or any third-party tenant | **Never** | — |
 | Host LAN, home or university network, any address outside the lab network | **Never** | Enforced by FW01 ([lab-network.md](lab-network.md)) |
 
-Before any Entra or Azure scenario, read and comply with Microsoft's **Cloud Penetration
-Testing Rules of Engagement**. Re-check the current text before Phase 4.
+Before any Entra or Azure scenario, read Microsoft's **Cloud Penetration Testing Rules of
+Engagement** and stick to it. Re-check the current text before Phase 4.
 
 ## 2. Hard guardrails (enforced in code)
 
 | Guardrail | Enforcement | Status |
 |---|---|---|
-| Only the `lab` environment | Scenario schema | ✅ Implemented |
-| Approval for destructive / irreversible / high-impact | Scenario schema | ✅ Implemented |
-| Cleanup + idempotent sweep, or a written justification | Scenario schema | ✅ Implemented |
-| No defaults for sensitive inputs (no secrets in YAML) | Scenario schema | ✅ Implemented |
-| No shell metacharacters in arguments; scripts confined to `scenarios/scripts/` | Schema + validator | ✅ Implemented |
-| Rate limit for brute force (T1110.*) | Validator | ✅ Implemented |
-| Pinned Atomic Red Team commit | Scenario schema | ✅ Implemented |
-| Secret scanning of history and working tree | CI (gitleaks) | ✅ Implemented (not yet run on GitHub) |
-| Lab must be CLEAN before any scenario; failed cleanup → DIRTY | `validator/hdv/lab_state.py` | ✅ Core implemented; runner integration planned |
-| Idempotent, verified sweep with dry run by default | `validator/hdv/sweeper.py` | ✅ Core implemented; real executors planned |
-| Network isolation readiness (I1–I5) | `lab/powershell/isolation/` | ✅ Scripts implemented; run in lab planned |
-| Tenant / domain match the local inventory (fail closed) | Runner pre-flight | ⏳ Phase 4 |
-| Dry run by default, explicit `--execute` | Runner CLI | ⏳ Phase 4 |
-| Kill switch (a `STOP` file aborts runs) | Runner | ⏳ Phase 4 |
+| Only the `lab` environment | Scenario schema | Implemented |
+| Approval for destructive / irreversible / high-impact | Scenario schema | Implemented |
+| Cleanup + idempotent sweep, or a written justification | Scenario schema | Implemented |
+| No defaults for sensitive inputs (no secrets in YAML) | Scenario schema | Implemented |
+| No shell metacharacters in arguments; scripts confined to `scenarios/scripts/` | Schema + validator | Implemented |
+| Rate limit for brute force (T1110.*) | Validator | Implemented |
+| Pinned Atomic Red Team commit | Scenario schema | Implemented |
+| Secret scanning of history and working tree | CI (gitleaks) | Implemented (not yet run on GitHub) |
+| Lab must be CLEAN before any scenario; failed cleanup → DIRTY | `validator/hdv/lab_state.py` | Core implemented; runner integration planned |
+| Idempotent, verified sweep with dry run by default | `validator/hdv/sweeper.py` | Core implemented; real executors planned |
+| Network isolation readiness (I1–I5) | `lab/powershell/isolation/` | Scripts implemented; running them in the lab is planned |
+| Tenant / domain match the local inventory (fail closed) | Runner pre-flight | Phase 4 |
+| Dry run by default, explicit `--execute` | Runner CLI | Phase 4 |
+| Kill switch (a `STOP` file aborts runs) | Runner | Phase 4 |
 
 ## 3. Lab hygiene
 
-1. **Isolation:** host-only lab network, FW01 the only egress, never bridged. Isolation checks
+1. **Isolation:** host-only lab network, FW01 the only way out, never bridged. Isolation checks
    must PASS before any campaign and after any network change ([ADR-0012](adr/0012-lab-network-isolation.md)).
-2. **Dedicated objects:** scenarios act only on objects in a dedicated lab OU or on tagged lab
-   applications, never on the owner's administrative accounts.
+2. **Dedicated objects:** scenarios only touch objects in a dedicated lab OU or tagged lab
+   applications — never the owner's administrative accounts.
 3. **Sync scope:** Entra Connect syncs only the lab OU(s), never privileged on-premises accounts.
-4. **Antivirus:** never disable Defender on DC01, SYNC01 or WEC01. On WS01, use path-scoped
-   exclusions declared in the scenario, removed in cleanup and verified by the sweep.
+4. **Antivirus:** never disable Defender on DC01, SYNC01 or WEC01. On WS01, path-scoped
+   exclusions are declared in the scenario, removed in cleanup and verified by the sweep.
 5. **Credentials:** test accounts use unique passwords. Certificates and private keys never
    leave their certificate store and are never committed.
 6. **Lab state:** the lab starts `UNINITIALISED`. The owner initialises it with a written
    attestation (snapshots taken, isolation checks passed). Only a verified sweep or a recorded
-   manual recovery returns it from `DIRTY` to `CLEAN` ([ADR-0013](adr/0013-lab-state-cleanup-sweeper.md)).
+   manual recovery takes it back from `DIRTY` to `CLEAN` ([ADR-0013](adr/0013-lab-state-cleanup-sweeper.md)).
 
 ## 4. Snapshot restoration risks
 
-VM snapshots are a recovery tool, not a cleanup tool. **Snapshots never revert Entra ID or Azure
-changes**, so after any restore, run the cloud sweep before marking the lab CLEAN.
+Snapshots are a recovery tool, not a cleanup tool. **A snapshot never reverts Entra ID or Azure
+changes**, so after any restore, run the cloud sweep before marking the lab CLEAN again.
 
 | Restored | Risk | Required action |
 |---|---|---|
@@ -80,9 +80,9 @@ changes**, so after any restore, run the cloud sweep before marking the lab CLEA
 
 1. **Stop:** create the kill-switch file or interrupt the CLI. The lab is marked DIRTY.
 2. **Contain:** disable affected test accounts; revoke scenario identity credentials and sessions.
-3. **Clean up:** run the sweeper (dry run first, then real). If uncertain, restore snapshots
+3. **Clean up:** run the sweeper (dry run first, then real). If unsure, restore snapshots
    (see §4) **and** run the cloud sweep.
-4. **Verify:** confirm no changes outside lab objects (AuditLogs, AD replication metadata, FW01 logs).
+4. **Verify:** confirm nothing changed outside lab objects (AuditLogs, AD replication metadata, FW01 logs).
 5. **Record:** a manual-recovery entry in the lab state with justification. If a rule was broken,
    add an ADR or a fix.
 
@@ -90,5 +90,5 @@ changes**, so after any restore, run the cloud sweep before marking the lab CLEA
 
 AI assistants working on this repository must not deploy Azure resources, run `terraform apply`,
 create credentials, execute scenarios, install software in the lab or modify it, commit or push
-without explicit per-action approval from the owner, and must not report results that were not
+without explicit per-action approval from the owner — and must never report results that were not
 actually observed.

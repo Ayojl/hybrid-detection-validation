@@ -1,6 +1,6 @@
 # Runbook: Module 2.1 rollback and recovery
 
-> Operator runbook. **Not executed yet.** Nothing here is automated. HDV scripts never delete
+> Operator runbook. **Not executed yet.** Nothing here is automated: HDV scripts never delete
 > or roll back on their own, by design ([ADR-0013](../adr/0013-lab-state-cleanup-sweeper.md)).
 > Run every command **only in the lab domain and lab tenant**, after confirming identity as in §1.
 > Steps marked **(verify)** have not been checked against a real environment.
@@ -14,7 +14,7 @@
    ```
 
 2. Mark the lab state **DIRTY** (reason: "rollback in progress").
-3. If Entra Connect is installed: wizard → *Configure staging mode* → **enable**. This stops all
+3. If Entra Connect is installed: wizard → *Configure staging mode* → **enable**. That stops all
    exports to Entra ID while you work.
 4. Keep the action journal (`-JournalPath`) of the run you are undoing. It lists every DONE
    change, in order. Undo in **reverse order**.
@@ -25,7 +25,7 @@ Placeholders used below: `<DOMAIN-DN>` (for example the configured `ActiveDirect
 ## 2. Connector permissions rollback (synced OUs)
 
 `Set-ADSyncBasicReadPermissions` and `Set-ADSyncMsDsConsistencyGuidPermissions` were applied
-with `-ADobjectDN`, so they only touched the synced OUs. For **each** synced OU:
+with `-ADobjectDN`, so they only touched the synced OUs. Do this for **each** synced OU:
 
 ```powershell
 dsacls "<SYNCED-OU-DN>" /R "<NETBIOS>\<CONNECTOR>"
@@ -97,14 +97,15 @@ Set-ADOrganizationalUnit -Identity "<OU-DN>" -ProtectedFromAccidentalDeletion $f
 Remove-ADOrganizationalUnit -Identity "<OU-DN>"
 ```
 
-Remove child OUs first, then `OU=HDV-Lab`. Never use `-Recursive`: an unexpected object inside
-the lab OUs should be investigated, not deleted. Synchronised copies in Entra ID are deleted by the
-next export only if Connect is active and out of staging mode. Otherwise they remain (§1).
+Remove child OUs first, then `OU=HDV-Lab`. Never use `-Recursive`: if something unexpected sits
+inside the lab OUs, investigate it rather than deleting it. Synchronised copies in Entra ID are
+deleted by the next export only if Connect is active and out of staging mode. Otherwise they
+remain (§1).
 
 ## 6. Hard-match setting restoration
 
-Leaving `BlockCloudObjectTakeoverThroughHardMatchEnabled = True` is recommended. To restore it
-anyway (lab tenant only; scope `OnPremDirectorySynchronization.ReadWrite.All`):
+Leaving `BlockCloudObjectTakeoverThroughHardMatchEnabled = True` is recommended. If you still
+want to restore it (lab tenant only; scope `OnPremDirectorySynchronization.ReadWrite.All`):
 
 ```powershell
 Connect-MgGraph -TenantId "<lab tenant ID>" -Scopes "OnPremDirectorySynchronization.ReadWrite.All", "Organization.Read.All"
@@ -126,8 +127,8 @@ Update-MgDirectoryOnPremiseSynchronization -OnPremisesDirectorySynchronizationId
 Disconnect-MgGraph
 ```
 
-The first two commands confirm the tenant (same double check as the script). Do not continue
-if the initial domain is not the lab's.
+The first two commands confirm the tenant (the same double check the script does). Stop if the
+initial domain is not the lab's.
 
 ## 7. Partial execution recovery
 
@@ -149,7 +150,7 @@ the first failure. Nothing was rolled back automatically.
 5. **If you abandon instead**, undo each DONE entry in reverse order with §2–§6.
 6. Record a manual recovery in the lab state (operator plus justification), then return it to CLEAN.
 
-Never "half undo" by hand while also re-running the script: choose one path.
+Never "half undo" by hand while also re-running the script: pick one path.
 
 ## 8. Inheritance restoration (`Set-ADSyncRestrictedPermissions`)
 

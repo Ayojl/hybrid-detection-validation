@@ -7,7 +7,7 @@
 ## Context
 
 The first schema let authors set `status: stable` without any recorded run (review probe P10).
-A self-declared maturity is exactly the kind of unverified claim this project exists to remove.
+A self-declared maturity is exactly the kind of unverified claim this project exists to get rid of.
 
 ## Decision
 
@@ -30,5 +30,5 @@ A self-declared maturity is exactly the kind of unverified claim this project ex
 
 ## Consequences
 
-- Coverage reports show maturity from data. The repository cannot claim maturity it has not earned.
+- Coverage reports show maturity from data. The repository can't claim maturity it hasn't earned.
 - Phase 0 has no verdict records, so every detection is, correctly, `unvalidated`.

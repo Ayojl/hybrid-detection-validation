@@ -2,10 +2,9 @@
 
 > **Principle:** reuse an existing VMware AD DS lab if there is one; **discover, never assume**.
 > **No lab yet?** Build it first with [runbooks/lab-build.md](runbooks/lab-build.md), then fill in §2.
-> No IP address,
-> hostname, OS version or configuration below is assumed. The owner collects values with
-> **read-only** commands and stores them in an **untracked** local inventory (`lab.local.yml`,
-> git-ignored). Nothing in this document installs or changes anything.
+> No IP address, hostname, OS version or configuration below is assumed. The owner collects the
+> values with **read-only** commands and stores them in an **untracked** local inventory
+> (`lab.local.yml`, git-ignored). Nothing in this document installs or changes anything.
 
 ## 1. Logical roles
 

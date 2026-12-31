@@ -45,10 +45,10 @@ FITNESS FOR A PARTICULAR PURPOSE.
 MITRE's Terms of Use: https://attack.mitre.org/resources/terms-of-use/
 
 The copyright marking is also embedded in the redistributed JSON file (`copyright` field), and
-the generator refuses to produce data from a bundle without a copyright marking. When ATT&CK data
-is regenerated from a newer release, update this file with the new version, commit, release date
-and the licence text found at that commit. `tests/test_reference_data.py` checks that the version
-and commit here match the data file.
+the generator refuses to produce data from a bundle without a copyright marking. When you
+regenerate the ATT&CK data from a newer release, update this file with the new version, commit,
+release date and the licence text found at that commit. `tests/test_reference_data.py` checks that
+the version and commit here match the data file.
 
 ## Not redistributed
 

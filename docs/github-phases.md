@@ -1,6 +1,6 @@
 # GitHub Phase Organization
 
-> How to distinguish project phases on GitHub. Each phase is a **Milestone** + **Label** + **Issue** + (planned) **PR**. Boards are the Milestones page and the Issues filtered by label.
+> How the phases are tracked on GitHub. Each phase gets a **Milestone**, a **Label**, an **Issue** and (later) a **PR**. The "board" is just the Milestones page plus the Issues filtered by label.
 
 ## Phases at a glance
 
@@ -18,12 +18,12 @@
 
 ### 1. Milestones page (source of truth for dates & progress)
 **GitHub → Milestones:** https://github.com/Ayojl/hybrid-detection-validation/milestones
-- Each milestone = one phase. Shows open/closed issues & PRs, % complete, and the **exit criteria** in the description.
+- One milestone per phase. It shows open/closed issues & PRs, % complete, and the **exit criteria** in the description.
 - Move an issue/PR to the next milestone when it graduates.
 
 ### 2. Labels (quick filter)
 **GitHub → Issues → Labels:** https://github.com/Ayojl/hybrid-detection-validation/labels
-- `phase:0-foundations` … `phase:6-post-mvp` — what phase it belongs to
+- `phase:0-foundations` … `phase:6-post-mvp` — which phase it belongs to
 - `status:todo` → `status:in-progress` → `status:in-review` → `status:done` — lifecycle
 - `area:infra` / `area:lab` / `area:detection` / `area:engine` — technical area
 - `gate:G-NET` / `G-T0` / `G-LIC` — blocking gates
@@ -33,16 +33,16 @@
 Example: `phase:1-azure` → https://github.com/Ayojl/hybrid-detection-validation/labels/phase%3A1-azure
 
 ### 3. Issues (checklists)
-Each Phase issue (#2-#8) has a **task checklist** copied from `docs/roadmap.md` exit criteria. Check boxes as you deliver; GitHub tracks progress in the milestone.
+Each Phase issue (#2-#8) has a **task checklist** copied from the `docs/roadmap.md` exit criteria. Tick boxes as you deliver; GitHub tracks the progress in the milestone.
 
-- Create new issues for sub-tasks and add the same `phase:X` label + the same milestone — they automatically roll up.
+- For sub-tasks, open a new issue with the same `phase:X` label and the same milestone — it rolls up automatically.
 
 ### 4. Pull Requests
 - One PR per phase (or per chunk). Add the phase label + milestone before requesting review.
-- PR #1 is labeled `phase:1-azure` + `area:infra` + `status:in-review` and assigned to **Milestone 2** — template for future phases.
+- PR #1 was labelled `phase:1-azure` + `area:infra` + `status:in-review` and assigned to **Milestone 2** — use it as the template for future phases.
 
 ### 5. Project board (optional, manual)
-Classic Projects are sunset; the new **Projects (beta)** requires owner UI creation. Until then, use **Milestones** as the board:
+Classic Projects are sunset, and the new **Projects (beta)** has to be created in the UI. Until then, **Milestones** act as the board:
 - **Todo:** issues with `status:todo`
 - **In Progress:** `status:in-progress`
 - **In Review:** `status:in-review` (PR open)
@@ -56,7 +56,7 @@ To create a visual board:
 
 ## Current state (2026-11-30)
 
-- **Phase 0:** `status:in-review` — validator, schemas, safety core, CI done; awaiting last CI green + owner review.
+- **Phase 0:** `status:in-review` — validator, schemas, safety core, CI done; waiting on the last CI green + owner review.
 - **Phase 1:** `status:in-review` — workload Terraform implemented (plan-only) in PR #1, `terraform plan` review pending, no `apply` yet.
 - **Phases 2-6:** `status:todo` — not started, gates closed.
 

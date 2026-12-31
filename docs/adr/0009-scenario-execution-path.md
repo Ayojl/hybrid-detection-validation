@@ -6,16 +6,16 @@
 
 ## Context
 
-DC01, SYNC01, WS01 and WEC01 run on an isolated host-only network behind FW01
-([ADR-0012](0012-lab-network-isolation.md)). Nothing outside the lab can open a connection into
-it, and lab VMs can only reach the internet over TCP 443. Entra ID and Azure scenarios can run
-from anywhere with credentials. Windows scenarios, cleanup and sweeps need code running **inside**
-the lab. Whatever runs that code holds the most dangerous credentials in the project: scenario
-identities, Graph permissions and workspace read access. It is therefore the main attack path
-towards Tier 0 after the Arc path closed by [ADR-0011](0011-tier0-arc-isolation-wef-fallback.md).
+DC01, SYNC01, WS01 and WEC01 sit on an isolated host-only network behind FW01
+([ADR-0012](0012-lab-network-isolation.md)). Nothing outside the lab can open a connection
+into it, and lab VMs can only reach the internet over TCP 443. Entra ID and Azure scenarios can
+run from anywhere with credentials. Windows scenarios, cleanup and sweeps need code running
+**inside** the lab. Whatever runs that code holds the most dangerous credentials in the project:
+scenario identities, Graph permissions and workspace read access. After [ADR-0011](0011-tier0-arc-isolation-wef-fallback.md)
+closed the Arc path, this is the main attack path towards Tier 0.
 
-Azure Arc Run Command is **excluded**: it gives the caller SYSTEM on the target, is blocked on
-Tier 0 by the lockdown allowlist, and would put CI identities into the Tier 0 scope.
+Azure Arc Run Command is **excluded**: it gives the caller SYSTEM on the target, it is blocked
+on Tier 0 by the lockdown allowlist, and it would drag CI identities into the Tier 0 scope.
 
 ## Options
 
@@ -36,8 +36,8 @@ Tier 0 by the lockdown allowlist, and would put CI identities into the Tier 0 sc
 
 ## Recommendation
 
-1. **MVP: Option A.** A dedicated MGMT VM, operated through the VMware console. It satisfies the
-   isolation design without new trust relationships and keeps credentials off scenario targets.
+1. **MVP: Option A.** A dedicated MGMT VM, operated through the VMware console. It fits the
+   isolation design without adding trust relationships, and keeps credentials off scenario targets.
 2. **Bootstrap only: Option C**, until MGMT exists, and only for static checks or read-only
    queries, never for scenario execution against the same host.
 3. **Post-MVP, optional: Option B**, only if all of these hold: private repository (or no fork
@@ -45,7 +45,7 @@ Tier 0 by the lockdown allowlist, and would put CI identities into the Tier 0 sc
    scenario target; jobs gated by a protected GitHub environment with required reviewers;
    runner host never Tier 0; workflow logs sanitised.
 
-Each MVP decision path is compatible with the host-only network without a host adapter: see
+Every MVP option works with the host-only network without a host adapter: see
 [lab-network.md §5](../lab-network.md#5-operating-the-isolated-lab-manageability).
 
 ## Information needed from the owner

@@ -6,9 +6,10 @@
 
 ## Context
 
-The project spans on-premises AD DS, Entra ID, Azure monitoring, detection engineering and
-CI/CD. Many choices (where the DC runs, which sync engine, how alerts are read) are costly to
-reverse and will be questioned by reviewers and recruiters. The reasoning must be traceable.
+The project covers on-premises AD DS, Entra ID, Azure monitoring, detection engineering and
+CI/CD. Several choices here (where the DC runs, which sync engine, how alerts are read) are
+expensive to undo, and reviewers and recruiters will ask about them. I want the reasoning to be
+traceable.
 
 ## Decision
 
@@ -17,5 +18,5 @@ template in `0000-template.md`, and reference the governing ADR from code and do
 
 ## Consequences
 
-- Positive: decisions are reviewable in pull requests; trade-offs are explicit.
-- Negative: small documentation overhead per decision.
+- Positive: decisions can be reviewed in pull requests; the trade-offs are written down.
+- Negative: a bit of documentation work per decision.

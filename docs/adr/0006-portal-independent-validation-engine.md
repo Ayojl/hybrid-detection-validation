@@ -8,11 +8,11 @@
 
 Microsoft states that after **31 March 2027** Microsoft Sentinel will no longer be supported in
 the Azure portal and will be available only in the Microsoft Defender portal. The date was moved
-from July 2026. Public reporting states that newly onboarded workspaces are already directed to
-the Defender portal **(verify for our tenant at creation time)**.
+from July 2026. Public reporting says newly onboarded workspaces are already directed to the
+Defender portal **(verify for our tenant at creation time)**.
 
-From Microsoft Learn pages, seen only through search excerpts because learn.microsoft.com was
-blocked in the build environment, so they still need direct confirmation:
+The points below come from Microsoft Learn pages seen only through search excerpts, because
+learn.microsoft.com was blocked in the build environment, so they still need direct confirmation:
 
 - after onboarding to the Defender portal, Sentinel *incident creation rules* are not supported;
   incident creation happens in Defender;
@@ -26,8 +26,8 @@ blocked in the build environment, so they still need direct confirmation:
 1. The engine never depends on any portal UI: no scraping, no UI automation.
 2. **Alert validation (verdict layer L3) is independent of incident creation.** It is satisfied
    by the rule's alert in `SecurityAlert`, read through the Log Analytics query API (data plane).
-3. **Incident creation is an explicit per-rule property** (`rule.incident.create`). It is not
-   required for every detection.
+3. **Incident creation is an explicit per-rule property** (`rule.incident.create`). Not every
+   detection needs it.
 4. **Incident validation is a separate check**, run only when `validation.incident.expected: true`.
    Its result (PASS/FAIL/INCONCLUSIVE/NOT_EXPECTED) is reported next to the verdict and never
    changes it. `expected: true` requires `rule.incident.create: true` (validator rule).
@@ -41,9 +41,9 @@ blocked in the build environment, so they still need direct confirmation:
 
 ## Consequences
 
-- The engine survives the portal transition; behaviour changes are visible in history.
-- Detections that intentionally skip incidents remain valid, but their alerts are not visible
-  to analysts in the Defender portal. This is documented in the detection schema.
+- The engine survives the portal transition; behaviour changes show up in history.
+- Detections that intentionally skip incidents stay valid, but analysts won't see their alerts
+  in the Defender portal. The detection schema documents this.
 - `SecurityAlert` ingestion adds latency; timeouts include it.
 
 ## Open questions

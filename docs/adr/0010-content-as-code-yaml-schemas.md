@@ -6,10 +6,10 @@
 
 ## Context
 
-Detections need deployment parameters (KQL, schedule, entities), engineering metadata (MITRE,
+Detections carry deployment parameters (KQL, schedule, entities), engineering metadata (MITRE,
 data sources, licensing, false positives) and validation metadata (scenarios, correlation,
-timeouts, incident expectation). Scenarios need execution and **safety** metadata. Kept in
-different places, these drift apart.
+timeouts, incident expectation). Scenarios carry execution and **safety** metadata. When those
+live in different places, they drift apart.
 
 ## Decision
 
@@ -26,7 +26,7 @@ different places, these drift apart.
   tactic consistency, incident-expectation consistency.
 - **Content is untrusted input.** The loader rejects symlinks, files over 256 KiB, invalid
   UTF-8, YAML anchors/aliases, custom tags, duplicate keys and excessive nesting (bounded before
-  parsing). Malicious fixtures test each case.
+  parsing). Malicious fixtures cover each case.
 - Safety invariants live in the schema itself:
   - lab only;
   - approval required for destructive, irreversible or high-impact scenarios;
@@ -47,5 +47,5 @@ different places, these drift apart.
   `Kusto.Language` parsing; Phase 4 adds L2 execution against the workspace.
 - Recent ATT&CK releases (already 19.2, the oldest checked) replace Defense Evasion with
   *Stealth* and *Defense Impairment*. Sentinel's tactic
-  list still uses `DefenseEvasion`, so the generator maps both to it. This mapping is an
+  list still uses `DefenseEvasion`, so the generator maps both to it. That mapping is an
   **unverified assumption** about Sentinel's current API, to be checked in Phase 3.

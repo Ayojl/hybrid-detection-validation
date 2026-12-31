@@ -55,10 +55,10 @@ Microsoft also states that the Entra Connect server must be treated as Tier 0 / 
   path-independent. The detection schema records the path (`collection: ama_wef_forwarded_events`).
 - **WEC01 sees Tier 0 security logs.** It cannot control DCs, but it can read or drop their
   events. It is hardened, monitored for forwarding gaps (verdict layer L1 / INCONCLUSIVE), and
-  its compromise is in the threat model (TM-18).
-- WEF requires a GPO on DCs (subscription manager) and read access to the Security log for the
+  a compromise of it is covered in the threat model (TM-18).
+- WEF needs a GPO on the DCs (subscription manager) and read access to the Security log for the
   forwarding service. Exact steps **(verify)** in Phase 2.
-- Arc onboarding of WEC01 and the lockdown script must be validated on a real agent. The
+- Arc onboarding of WEC01 and the lockdown script have to be validated on a real agent. The
   `azcmagent config get --json` output shape is undocumented; the script fails closed.
 
 ## Open questions

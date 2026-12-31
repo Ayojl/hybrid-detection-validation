@@ -1,7 +1,7 @@
 # Threat Model
 
-> **Status:** Phase 0 baseline, revision 2 (after the Phase 0 review). Revisit at the end of
-> every phase and whenever a trust boundary changes.
+> **Status:** Phase 0 baseline, revision 2 (after the Phase 0 review). Worth revisiting at the
+> end of every phase, and whenever a trust boundary moves.
 
 - **Part A:** threats *to* the platform (STRIDE).
 - **Part B:** threats *detected by* the platform (MITRE ATT&CK, pinned to Enterprise 20.1).
@@ -63,10 +63,11 @@ flowchart TB
     GHA -->|"OIDC, workspace scope only"| LAW
 ```
 
-**Key observation:** an Azure scope that holds an Arc resource for a Tier 0 machine is itself
-inside Tier 0. Microsoft: *"treat any subscription or management group admin as equivalent to a
-local administrator on Tier 0 assets."* This is why DC01/SYNC01 are Arc-connected only inside a
-dedicated Tier 0 subscription, and use WEF otherwise ([ADR-0011](adr/0011-tier0-arc-isolation-wef-fallback.md)).
+**The point that matters most:** any Azure scope holding an Arc resource for a Tier 0 machine is
+itself part of Tier 0. As Microsoft puts it: *"treat any subscription or management group admin as
+equivalent to a local administrator on Tier 0 assets."* That's why DC01/SYNC01 only get
+Arc-connected inside a dedicated Tier 0 subscription, and use WEF otherwise
+([ADR-0011](adr/0011-tier0-arc-isolation-wef-fallback.md)).
 
 ### A.3 STRIDE analysis
 
@@ -108,8 +109,8 @@ L = likelihood, I = impact (L/M/H).
 
 ## Part B: Threats detected by the platform (MVP candidates)
 
-None are implemented. ATT&CK IDs are validated against Enterprise 20.1. Licensing comes from
-the licensing matrix.
+None are implemented yet. ATT&CK IDs are validated against Enterprise 20.1, and licensing comes
+from the licensing matrix.
 
 | Planned ID | Technique | ATT&CK | Telemetry | Licensing | Notes |
 |---|---|---|---|---|---|

@@ -20,14 +20,13 @@ downloads reference data; changes arrive only through reviewed commits.
 
 3. Update [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) (version, commit, release date,
    licence text at that commit).
-4. Run the tests: revoked techniques used by content will now fail validation, with their
-   replacement IDs.
+4. Run the tests: any revoked technique still used by content will now fail validation, with its
+   replacement ID given.
 
-Why the techniques are kept in full: the validator must recognise any ATT&CK ID an author might
-use, and revoked or deprecated entries are what allow it to report the replacement technique.
-The file is 166 KB (about 15 KB compressed), kept pretty-printed for reviewable diffs.
+Techniques are kept in full because the validator has to recognise any ATT&CK ID an author might
+use, and the revoked or deprecated entries are what let it point to the replacement technique.
+The file is 166 KB (about 15 KB compressed), pretty-printed so diffs stay reviewable.
 
-Mapping note: recent ATT&CK releases (already 19.2, the oldest checked) replace *Defense Evasion*
-with *Stealth* and *Defense Impairment*. Both
-are mapped to Sentinel's `DefenseEvasion`. This is an **unverified assumption** about Sentinel's
-current tactic list (Phase 3).
+Mapping note: recent ATT&CK releases (already 19.2, the oldest one checked) replace *Defense
+Evasion* with *Stealth* and *Defense Impairment*. Both map to Sentinel's `DefenseEvasion`. That
+rests on an **unverified assumption** about Sentinel's current tactic list (Phase 3).

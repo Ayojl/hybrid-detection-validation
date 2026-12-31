@@ -1,7 +1,7 @@
 # MVP Development Roadmap
 
-> Each phase ends with **evidence**, not claims. A phase is complete only when its exit criteria
-> are demonstrated and reviewed. Approval is required before each phase.
+> Every phase ends with **evidence**, not claims. A phase only counts as done when its exit
+> criteria are demonstrated and reviewed, and each phase needs approval before it starts.
 
 ## Status
 
@@ -40,7 +40,7 @@
 
 **Exit criteria:** CI green on GitHub; owner review complete. ADR-0009 may remain Proposed.
 
-**Not done:** no Azure resources, credentials, lab changes or simulations. No KQL executed.
+**Not done yet:** no Azure resources, credentials, lab changes or simulations. No KQL executed.
 
 ## Phase 1: Azure foundation
 
@@ -58,7 +58,7 @@ alerts tested.
 ## Phase 2: Lab isolation, onboarding, telemetry, licensing gates
 
 **Deliverables (in this order):**
-0. If no lab exists: build it with [runbooks/lab-build.md](runbooks/lab-build.md).
+0. No lab yet? Build it with [runbooks/lab-build.md](runbooks/lab-build.md).
 1. FW01 and G-NET.
 2. Discovery inventory D1–D16.
 3. G-T0 decision.
@@ -71,7 +71,7 @@ alerts tested.
 10. Lab state initialised.
 
 **Exit criteria:**
-- every required event ID observed from a benign manual action;
+- every required event ID seen from a benign manual action;
 - `Heartbeat` from WEC01 (or the Arc servers);
 - licensing gate results recorded;
 - measured volume and latency replace the assumptions.
@@ -86,8 +86,8 @@ alerts tested.
 - rule deployment from YAML (approved, manual);
 - verification of the Sentinel tactic mapping for ATT&CK's Stealth / Defense Impairment tactics.
 
-**Exit criteria:** each detection fires on a documented manual reproduction. Status moves from
-`draft` to `ready`. Maturity stays **unvalidated** until Phase 4 evidence exists.
+**Exit criteria:** each detection fires on a documented manual reproduction, and its status
+moves from `draft` to `ready`. Maturity stays **unvalidated** until Phase 4 evidence exists.
 
 | ID (planned) | Detection | ATT&CK (20.1) | Licensing |
 |---|---|---|---|
@@ -104,7 +104,7 @@ alerts tested.
 ## Phase 4: Validation engine
 
 **Deliverables:**
-- Python CLI (`plan`, `run`, `sweep`, `evaluate`, `report`) integrating the Phase 0 lab state
+- Python CLI (`plan`, `run`, `sweep`, `evaluate`, `report`) built on the Phase 0 lab state
   and sweeper;
 - fail-closed pre-flight;
 - scenario, cleanup and sweep executors;

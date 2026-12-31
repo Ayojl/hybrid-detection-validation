@@ -6,15 +6,15 @@
 
 ## Context
 
-"Did an alert fire?" alone is not a sound test. Missing telemetry (agent offline, DCR wrong,
-audit policy off, daily cap, licensing) would be reported as a detection failure, and an
-unrelated alert in the same time window would be reported as a success.
+"Did an alert fire?" on its own is not a sound test. Missing telemetry (agent offline, wrong
+DCR, audit policy off, daily cap, licensing) would be reported as a detection failure, and an
+unrelated alert landing in the same time window would be reported as a success.
 
 ## Decision
 
 Each scenario run is evaluated in three layers. Every layer stores its evidence: query text,
-time window, matching row identifiers, adapter used. This is **planned** for Phase 4; nothing
-is evaluated yet.
+time window, matching row identifiers, the adapter used. This is **planned** for Phase 4;
+nothing is evaluated yet.
 
 | Layer | Question | Evidence |
 |---|---|---|
@@ -26,10 +26,10 @@ Verdict for `expected_outcome: alert`:
 
 | L1 | L2 | L3 | Verdict | Meaning |
 |---|---|---|---|---|
-| ✔ | ✔ | ✔ | **PASS** | Detection works end to end |
-| ✔ | ✘ | – | **FAIL** | Detection logic gap |
-| ✔ | ✔ | ✘ | **FAIL** | Rule deployment, schedule or configuration gap |
-| ✘ | – | – | **INCONCLUSIVE** | Telemetry gap; says nothing about the detection |
+| yes | yes | yes | **PASS** | Detection works end to end |
+| yes | no | – | **FAIL** | Detection logic gap |
+| yes | yes | no | **FAIL** | Rule deployment, schedule or configuration gap |
+| no | – | – | **INCONCLUSIVE** | Telemetry gap; says nothing about the detection |
 | pre-flight failure, open licensing gate, lab not CLEAN, timeout, runner error | | | **INCONCLUSIVE** | With a reason code |
 
 For `expected_outcome: no_alert` (negative tests): **PASS** when L1 is satisfied and no
@@ -40,8 +40,8 @@ is not satisfied.
 engine also checks that an incident contains the alert. The result is reported separately and
 **never changes the verdict** ([ADR-0006](0006-portal-independent-validation-engine.md)).
 
-**Cleanup:** cleanup runs after every execution. Its failure does not change the verdict of that
-run, but it marks the lab **DIRTY** and blocks all further runs ([ADR-0013](0013-lab-state-cleanup-sweeper.md)).
+**Cleanup:** cleanup runs after every execution. If it fails, the verdict of that run stays as
+it is, but the lab gets marked **DIRTY** and all further runs are blocked ([ADR-0013](0013-lab-state-cleanup-sweeper.md)).
 
 Correlation strategies (declared per detection):
 
@@ -55,5 +55,5 @@ Correlation strategies (declared per detection):
 
 - FAIL always means a defect in detection content or deployment. INCONCLUSIVE never counts as
   PASS, and maturity is derived from conclusive verdicts only ([ADR-0014](0014-maturity-derived-from-evidence.md)).
-- L2 requires read access to the workspace, which also gives KQL integration tests (Phase 4).
-- Observed latencies are recorded per run, replacing assumed values.
+- L2 needs read access to the workspace, which also gives us KQL integration tests (Phase 4).
+- Observed latencies get recorded per run, replacing assumed values.

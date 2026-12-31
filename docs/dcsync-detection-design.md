@@ -1,24 +1,24 @@
 # DCSync Detection Design (planned DET-AD-001)
 
-> **Status:** design only. No query below has been executed against a workspace. Column names,
-> XPath filters and event field formats are marked **(verify)** and must be confirmed in
-> Phase 2 against real events from DC01 before the rule is written in Phase 3.
+> **Status:** design only. None of the queries below has been run against a workspace yet.
+> Column names, XPath filters and event field formats are marked **(verify)** and need to be
+> checked in Phase 2 against real events from DC01 before the rule is written in Phase 3.
 
 ## 1. Why event 4662 alone is not enough
 
-Event **4662** ("An operation was performed on an object") records **who** used replication
-rights (`SubjectUserSid`, `SubjectUserName`, `SubjectLogonId`) but **not from where**: it has no
-source IP or workstation. The source is only available on the logon event **4624** that opened
-the session. Both events are logged **on the same DC**, and logon IDs are only unique per
-machine. The join key is therefore **(Computer, LogonId)**:
+Event **4662** ("An operation was performed on an object") tells you **who** used replication
+rights (`SubjectUserSid`, `SubjectUserName`, `SubjectLogonId`), but **not from where**: there is
+no source IP and no workstation in it. That only shows up on the **4624** logon event that opened
+the session. Both events are logged **on the same DC**, and logon IDs are only unique per machine,
+so the join key is **(Computer, LogonId)**:
 
 ```
 4662.Computer == 4624.Computer  AND  4662.SubjectLogonId == 4624.TargetLogonId
 ```
 
-The 4624 can precede the 4662 by hours: replication clients such as the Entra Connect sync
-engine reuse long-lived sessions. The logon lookback must be much longer than the replication
-window, or the source is "unresolved".
+One catch: the 4624 can happen hours before the 4662. Replication clients like the Entra Connect
+sync engine keep long-lived sessions open. The logon lookback therefore has to be much longer than
+the replication window, otherwise the source ends up "unresolved".
 
 ## 2. Required telemetry on every domain controller
 
@@ -36,7 +36,7 @@ window, or the source is "unresolved".
 |---|---|---|---|
 | Everyone | Success | This object only | Replicating Directory Changes; Replicating Directory Changes All; Replicating Directory Changes In Filtered Set |
 
-**Do not overwrite existing configuration.** First read the current SACL and audit policy (read-only):
+**Existing configuration stays untouched.** Read the current SACL and audit policy first (read-only):
 
 ```powershell
 (Get-Acl -Path ("AD:\" + (Get-ADDomain).DistinguishedName) -Audit).Audit | Format-Table IdentityReference, AuditFlags, ActiveDirectoryRights, ObjectType, InheritanceType
@@ -46,7 +46,7 @@ window, or the source is "unresolved".
 auditpol /get /category:"DS Access","Logon/Logoff"
 ```
 
-Phase 2 then **adds** the missing audit entries without replacing the ones already there.
+Phase 2 then **adds** whatever audit entries are missing without replacing the ones already there.
 
 ### Well-known identifiers used by the detection
 
@@ -59,29 +59,29 @@ Phase 2 then **adds** the missing audit entries without replacing the ones alrea
 
 ## 3. Collection filters (DCR XPath) and their volume impact
 
-Collect only what the detection needs (validate each XPath on DC01 first with
-`Get-WinEvent -LogName Security -FilterXPath '<xpath>' -MaxEvents 5`):
+Collect only what the detection needs. Validate each XPath on DC01 first with
+`Get-WinEvent -LogName Security -FilterXPath '<xpath>' -MaxEvents 5`:
 
 ```text
 Security!*[System[(EventID=4662)] and EventData[Data[@Name='ObjectType']='%{19195a5b-6da0-11d0-afd3-00c04fd930c9}']]
 Security!*[System[(EventID=4624)] and EventData[Data[@Name='LogonType']='3']]
 ```
 
-The exact `ObjectType` value format in the event XML is **(verify)**. 4624 is the largest DC
-stream this design adds. It was previously planned as "filter out" and is now required, but
-only for LogonType 3. The cost impact is recalculated in [cost-and-licensing.md](cost-and-licensing.md#2-volume-model).
+The exact `ObjectType` value format in the event XML is still **(verify)**. 4624 is the biggest
+DC stream this design adds. It used to be planned as "filter out", and now it's required, but only
+for LogonType 3. The cost impact is recalculated in [cost-and-licensing.md](cost-and-licensing.md#2-volume-model).
 
 ## 4. Tuning model: legitimate replication
 
-Legitimate replicating principals are kept in two **watchlists** maintained from read-only
-discovery output. They are never hard-coded in KQL:
+Legitimate replicating principals live in two **watchlists**, filled from read-only discovery
+output. They are never hard-coded in KQL:
 
 | Watchlist | Content | Source |
 |---|---|---|
 | `HDV_DomainControllers` | SIDs of all DC computer accounts (members of *Domain Controllers*, RID 516; RODCs, RID 521, if any) and their IP addresses | `Get-ADDomainController -Filter *` |
 | `HDV_EntraConnect` | SID of the Entra Connect **AD DS connector account** (`MSOL_*` for express installs, or the custom account) and the IP addresses of SYNC01 | Entra Connect configuration + `Get-ADUser` |
 
-Classification of each replication request (4662 with replication GUIDs on `domainDNS`):
+How each replication request (4662 with replication GUIDs on `domainDNS`) gets classified:
 
 | # | Condition | Classification | Severity |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Classification of each replication request (4662 with replication GUIDs on `doma
 | 5 | Any other subject requesting Get-Changes-All or In-Filtered-Set | DCSync | **High** |
 | 6 | Any other subject requesting Get-Changes only | Unusual replication (no secrets) | Low / hunting |
 
-Excluding *all* computer accounts (`$` names) is explicitly **not** allowed: an attacker can
+Excluding *all* computer accounts (`$` names) is explicitly **not** allowed — an attacker can
 grant replication rights to a computer account they control. Only the DC SIDs are excluded.
 
 ## 5. Query sketch (NOT executed; column names to verify)
@@ -134,9 +134,9 @@ Rule parameters implied by the sketch: `query_frequency: PT10M`, `query_period: 
 
 ## 6. Validation
 
-- **Positive scenario:** a dedicated lab account temporarily granted replication rights performs
-  a DCSync-style replication request from WS01. Rights are removed in cleanup; the sweep removes
-  any `HDV-` ACEs. Requires manual approval (high impact).
+- **Positive scenario:** a dedicated lab account gets replication rights temporarily and performs
+  a DCSync-style replication request from WS01. Cleanup removes the rights; the sweep removes any
+  `HDV-` ACEs. Needs manual approval (high impact).
 - **Negative scenario (`no_alert`):** a normal Entra Connect sync cycle from SYNC01 must not alert.
-- **Unattributed path:** covered by restarting the log stream so that 4624 is outside the
+- **Unattributed path:** covered by restarting the log stream so that 4624 falls outside the
   window. Expected classification `connector_unattributed`, not "expected".

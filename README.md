@@ -1,10 +1,8 @@
 # Hybrid Detection Validation
 
-**Continuous security detection validation for hybrid Active Directory and Microsoft Entra ID / Azure environments.**
+**Checking, with evidence, whether hybrid Active Directory / Entra ID detections really fire.**
 
-The goal is a platform that executes controlled, reversible attack scenarios in an **isolated
-lab** and proves, with stored evidence, whether each Microsoft Sentinel detection works end to
-end. It is designed to evaluate every run in three layers:
+This is a platform that runs controlled, reversible attack scenarios in an **isolated lab** and shows, with stored evidence, whether each Microsoft Sentinel detection works from the raw event all the way to the alert. Every run gets judged at three levels:
 
 | Layer | Question |
 |---|---|
@@ -12,19 +10,13 @@ end. It is designed to evaluate every run in three layers:
 | **L2 Logic** | Does the rule's KQL match those events? |
 | **L3 Alert** | Did Sentinel raise the alert, attributable to this run? |
 
-Each run will yield **PASS**, **FAIL** (detection gap) or **INCONCLUSIVE** (telemetry, licensing
-or lab-state gap), so broken pipelines are not mistaken for broken detections. Detection
-maturity will be **derived from that evidence**, never declared.
+A run ends in **PASS**, **FAIL** (a real detection gap) or **INCONCLUSIVE** (telemetry, licensing or lab-state gap). That last one matters: a broken pipeline shouldn't be mistaken for a broken detection. Detection maturity is **derived from this evidence**, never just declared.
 
-> **Current status: Phase 0 (foundations), revision 2, in review.**
+> **Where things stand: Phase 0 (foundations), revision 2, in review.**
 >
-> **Implemented and tested locally:** schemas, a hardened content validator (pinned ATT&CK 20.1
-> and a licensing matrix), malicious-input tests, the fail-closed lab state, the idempotent
-> sweeper, evidence-based maturity, an Arc lockdown script, isolation readiness checks, and CI.
+> **Built and tested locally:** schemas, a hardened content validator (pinned ATT&CK 20.1 and a licensing matrix), malicious-input tests, the fail-closed lab state, the idempotent sweeper, evidence-based maturity, an Arc lockdown script, isolation readiness checks and CI.
 >
-> **Not done yet:** no Azure resources are deployed, no detection exists or has been validated,
-> no KQL has been executed, no attack simulation has run, and the CI workflow has not yet run on
-> GitHub. See the [roadmap](docs/roadmap.md).
+> **Still missing:** no Azure resources are deployed, no detection is written or validated, no KQL has been executed, and no attack simulation has run. See the [roadmap](docs/roadmap.md).
 
 ## Architecture at a glance
 
@@ -49,11 +41,11 @@ Full design: [docs/architecture.md](docs/architecture.md)
 
 | Area | Technology |
 |---|---|
-| On-premises | AD DS on VMware; isolated host-only network with a firewall VM; Entra Connect Sync ≥ 2.6.84.0 (application-based authentication) on a dedicated member server |
+| On-premises | AD DS on VMware; host-only network with a firewall VM; Entra Connect Sync ≥ 2.6.84.0 (application-based authentication) on its own member server |
 | Telemetry | Azure Monitor Agent via a WEF collector (default), or Azure Arc on Tier 0 machines only inside a dedicated Tier 0 subscription; Data Collection Rules; Entra diagnostic settings |
 | Detection | Microsoft Sentinel, KQL, YAML content model, MITRE ATT&CK (Enterprise 20.1, pinned) |
 | Simulation | Atomic Red Team (pinned commit), PowerShell, Microsoft Graph, Azure CLI (planned) |
-| Validation | Python CLI, SQLite, Markdown/HTML reports (planned; safety core implemented) |
+| Validation | Python CLI, SQLite, Markdown/HTML reports (planned; safety core already implemented) |
 | IaC | Terraform (Azure), PowerShell (Windows Server / AD DS) |
 | CI/CD | GitHub Actions: Python 3.12, hash-locked dependencies, actionlint, gitleaks, Dependabot; OIDC planned for Phase 5 |
 
@@ -108,8 +100,7 @@ yamllint --strict . && actionlint && python tools/validate_content.py
 python -m pytest -q tests
 ```
 
-The PowerShell tests run when PowerShell 7 (`pwsh`) is on `PATH`, or `HDV_PWSH` points to it;
-otherwise they are skipped. Secret scanning uses gitleaks:
+The PowerShell tests run when PowerShell 7 (`pwsh`) is on `PATH`, or when `HDV_PWSH` points to it; otherwise they are skipped. Secret scanning uses gitleaks:
 
 ```bash
 gitleaks dir --config .gitleaks.toml --redact .
@@ -117,12 +108,8 @@ gitleaks dir --config .gitleaks.toml --redact .
 
 ## Safety
 
-This repository will contain adversary-emulation content intended **only** for an isolated lab
-tenant, subscription and VMware network owned by the operator. Read
-[docs/safety.md](docs/safety.md) before running anything.
+This repository holds adversary-emulation content meant **only** for an isolated lab tenant, subscription and VMware network that the operator owns. Read [docs/safety.md](docs/safety.md) before running anything.
 
 ## Licence
 
-No licence has been chosen yet. The owner will decide before the repository is made public.
-Third-party material (MITRE ATT&CK data, version 20.1) is redistributed under its own terms:
-see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No licence has been chosen yet — the owner will decide before the repository is made public. Third-party material (MITRE ATT&CK data, version 20.1) is redistributed under its own terms: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

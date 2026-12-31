@@ -8,7 +8,7 @@ JSON Schema (Draft 2020-12) contracts for repository content
 | [`detection.schema.json`](detection.schema.json) | `detections/**/DET-*.yml` | Sentinel-compatible severity, tactics, entities; scheduled vs NRT parameters; authoring status only (no declared maturity); licensing and licensing gates; mandatory false-positive notes; correlation strategy, with a justification for `time_window_only`; explicit incident creation and a separate incident expectation; WEF collection path |
 | [`scenario.schema.json`](scenario.schema.json) | `scenarios/**/SCN-*.yml` | Lab only; approval for risky scenarios; cleanup + sweep or justification; no defaults on sensitive inputs; reserved placeholder names; safe run-marker template (`HDV-` + `{run_id}`); shell-safe arguments; repository-confined script paths; pinned Atomic Red Team commit |
 
-Rules JSON Schema cannot express are enforced by
+Rules that JSON Schema can't express are enforced by
 [`tools/validate_content.py`](../tools/validate_content.py):
 - exact file naming;
 - duration ranges;

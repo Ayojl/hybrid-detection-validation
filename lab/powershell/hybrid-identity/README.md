@@ -1,20 +1,20 @@
 # Deliverable A: Module 2.1 Hybrid Identity (Entra Connect Sync)
 
 > **Status:** implemented and unit-tested against **mocked** environments only. **Nothing has
-> been executed in the lab or against the tenant.** Every change requires the owner to run the
+> been executed in the lab or against the tenant.** Every change needs the owner to run the
 > script, first with `-WhatIf` (or `-VerifyOnly`), then with **`-Apply` plus a typed confirmation**
 > of the exact lab domain (or lab tenant initial domain).
 
-Implements [ADR-0003](../../../docs/adr/0003-entra-connect-sync-dedicated-member-server.md) and
+This module implements [ADR-0003](../../../docs/adr/0003-entra-connect-sync-dedicated-member-server.md) and
 [docs/hybrid-identity.md](../../../docs/hybrid-identity.md): Entra Connect Sync ≥ 2.6.84.0 with
 application-based authentication on SYNC01, OU filtering limited to the lab OUs, a dedicated
-least-privilege connector account, and validation from both the server and the Entra side.
+least-privilege connector account, and validation from both the server side and the Entra side.
 
 ## 1. Files
 
 | File | Runs on | Changes anything? | Purpose |
 |---|---|---|---|
-| [`config/hybrid-identity.config.example.psd1`](config/hybrid-identity.config.example.psd1) | — | — | Template. Copy to `hybrid-identity.config.local.psd1` (git-ignored) |
+| [`config/hybrid-identity.config.example.psd1`](config/hybrid-identity.config.example.psd1) | — | — | Template. Copy it to `hybrid-identity.config.local.psd1` (git-ignored) |
 | [`../common/HdvLab.psm1`](../common/HdvLab.psm1) | all | no | Shared helpers: results, exit codes, config, OU layout, git-tree guard |
 | [`Test-HdvHybridPrerequisites.ps1`](Test-HdvHybridPrerequisites.ps1) | SYNC01 | **no** | P1–P10 prerequisite checks |
 | [`New-HdvHybridLabObjects.ps1`](New-HdvHybridLabObjects.ps1) | DC01 / MGMT (RSAT) | **yes** (creates only) | Lab OUs + disabled canary user + empty canary group |
@@ -29,9 +29,9 @@ least-privilege connector account, and validation from both the server and the E
 | [`../../../queries/verification/hybrid-identity/`](../../../queries/verification/hybrid-identity/) | Log Analytics | no | KQL verification queries HYB-V01…V06 |
 | `tests/test_hybrid_identity.py`, `tests/test_verification_queries.py` | CI | no | Mocked tests and static query checks |
 
-**No Terraform in Module 2.1.** Entra Connect creates and rotates its own application and
+**There is no Terraform in Module 2.1.** Entra Connect creates and rotates its own application and
 certificate, OU filtering is configured in the wizard, and nothing in this module is an Azure
-resource. The `HDV_EntraConnect` watchlist is deployed with the workspace (Deliverable C/D).
+resource. The `HDV_EntraConnect` watchlist ships with the workspace (Deliverable C/D).
 
 ## 2. Dependencies
 
@@ -47,11 +47,11 @@ resource. The `HDV_EntraConnect` watchlist is deployed with the workspace (Deliv
 
 ## 3. Execution instructions (exact order)
 
-Copy the configuration once and fill in the `<REQUIRED…>` values. Obtain the identity values
-**read-only, from a lab machine** (never type them from memory): `(Get-ADDomain).DNSRoot`,
+Copy the configuration once and fill in the `<REQUIRED…>` values. Get the identity values
+**read-only, from a lab machine** (don't type them from memory): `(Get-ADDomain).DNSRoot`,
 `(Get-ADDomain).DomainSID.Value` and `(Get-ADDomain).DistinguishedName`; the tenant ID and the
-`<name>.onmicrosoft.com` initial domain from the Entra admin center. Scripts refuse the committed
-template and any remaining placeholder.
+`<name>.onmicrosoft.com` initial domain come from the Entra admin center. The scripts refuse the
+committed template and any leftover placeholder.
 
 ```powershell
 Copy-Item .\config\hybrid-identity.config.example.psd1 .\config\hybrid-identity.config.local.psd1
@@ -80,16 +80,16 @@ Copy-Item .\config\hybrid-identity.config.example.psd1 .\config\hybrid-identity.
 
 | Safeguard | `New-HdvHybridLabObjects` | `Set-HdvConnectorAccountPermissions` | `Set-HdvHardMatchTakeoverBlock` |
 |---|---|---|---|
-| Explicit `*.local.psd1` config; template and placeholders refused | ✅ | ✅ | ✅ |
+| Explicit `*.local.psd1` config; template and placeholders refused | Yes | Yes | Yes |
 | Live identity = lab values | AD DNS name + domain SID + DN | AD DNS name + domain SID + DN | tenant ID + initial `onmicrosoft.com` domain |
-| Strict single-domain forest (MVP; enforced with or without Password Hash Sync, also for `-WhatIf`) | — | ✅ (before any change, never relaxable by configuration) | — |
-| Lab-namespace names, LDAP filter escaping | ✅ canary names | ✅ connector name | — |
-| No change without `-Apply` | ✅ | ✅ | ✅ (`-VerifyOnly` / `-WhatIf` / `-Apply`, exactly one) |
+| Strict single-domain forest (MVP; enforced with or without Password Hash Sync, also for `-WhatIf`) | — | Yes (before any change, never relaxable by configuration) | — |
+| Lab-namespace names, LDAP filter escaping | Yes, canary names | Yes, connector name | — |
+| No change without `-Apply` | Yes | Yes | Yes (`-VerifyOnly` / `-WhatIf` / `-Apply`, exactly one) |
 | Typed confirmation: interactive `Read-Host` only, compared with the **live verified** identity; no parameter, configuration key, `-Confirm:$false`, `-NonInteractive` or piped input can supply it | lab DNS domain | lab DNS domain | lab initial domain (read from the signed-in tenant) |
-| Per-change confirmation prompt (ConfirmImpact High) | ✅ | ✅ | ✅ |
-| All checks before the first change | ✅ | ✅ | ✅ (before connecting) |
-| Journal: STARTED → DONE / FAILED; PARTIAL summary; exit 3 | ✅ | ✅ | ✅ |
-| Existing objects never modified | ✅ (collisions refused) | ✅ (unsafe accounts refused) | n/a |
+| Per-change confirmation prompt (ConfirmImpact High) | Yes | Yes | Yes |
+| All checks before the first change | Yes | Yes | Yes (before connecting) |
+| Journal: STARTED → DONE / FAILED; PARTIAL summary; exit 3 | Yes | Yes | Yes |
+| Existing objects never modified | Yes (collisions refused) | Yes (unsafe accounts refused) | n/a |
 
 Exit codes of modifying scripts: **0** completed or preview, **1** refused (nothing changed),
 **3** partial ([rollback runbook §7](../../../docs/runbooks/hybrid-identity-rollback.md#7-partial-execution-recovery)).
@@ -100,12 +100,12 @@ Read-only scripts: **0** all PASS, **1** any FAIL, **2** only WARN/MANUAL.
 > It only checks that the live environment **matches the configuration file**. If someone deliberately
 > (or by copy-paste mistake) enters a **production** domain's DNS name, SID and DN, or a production
 > tenant's ID and initial domain, into `hybrid-identity.config.local.psd1`, every check passes
-> **in that production environment**. The typed confirmation does not help either: it asks for
+> **in that production environment**. The typed confirmation doesn't help either: it asks for
 > the same verified identity, so the operator would just type the production name.
-> Nothing in the scripts can detect this: there is no reliable, universal "this is a lab" signal in AD DS
-> or Entra ID. The guards prevent **accidents** (wrong machine, wrong network, wrong tenant, stale or
-> template config). They are **not** an access control against a privileged operator who
-> supplies production values. The real controls are outside the scripts:
+> The scripts have no way of detecting this: AD DS and Entra ID have no reliable, universal
+> "this is a lab" signal. The guards prevent **accidents** (wrong machine, wrong network, wrong
+> tenant, stale or template config). They are **not** an access control against a privileged
+> operator who supplies production values. The real controls sit outside the scripts:
 > - Run them only on the isolated lab VMs (gate G-NET).
 > - Use a dedicated lab tenant and lab-only accounts.
 > - Never hold production credentials on lab machines.
@@ -142,7 +142,7 @@ Every check prints `Check / Target / Detail / Result` objects. Exit codes: **0**
 
 ## 6. Rollback
 
-Rollback is manual and deliberate. **No script deletes or rolls back anything.** Follow
+Rollback is manual on purpose. **No script deletes or rolls back anything.** Follow
 [docs/runbooks/hybrid-identity-rollback.md](../../../docs/runbooks/hybrid-identity-rollback.md):
 
 | Topic | Runbook section |

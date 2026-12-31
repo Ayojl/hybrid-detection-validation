@@ -1,11 +1,11 @@
 # Cost Estimation and Licensing
 
 > **Phase 0 cost: USD 0.** No Azure resource has been created.
-> **Licensing** statements come from official Microsoft documentation sources recorded in
+> **Licensing** statements come from the official Microsoft documentation listed in
 > [`tools/data/licensing-matrix.yml`](../tools/data/licensing-matrix.yml). Where sources
-> conflict or are silent, the requirement is an **empirical gate**, not a conclusion.
-> **Prices** were not retrieved from an official price list. Every price below is an
-> unverified planning assumption; use the Azure Pricing Calculator before Phase 1.
+> conflict or say nothing, the requirement stays an **empirical gate**, not a conclusion.
+> **Prices** were not taken from an official price list. Every price below is an unverified
+> planning assumption; check the Azure Pricing Calculator before Phase 1.
 
 ## 1. Cost components
 
@@ -26,7 +26,7 @@ blocked in the build environment). Confirm directly before relying on it.
 
 ## 2. Volume model
 
-Recalculated after the review: DCSync source attribution **requires** 4624 LogonType 3 on DCs.
+Recalculated after the review: DCSync source attribution **needs** 4624 LogonType 3 on the DCs.
 Assumed average billed size: **1.5 KB per Windows event** (to be measured with `_BilledSize`).
 `WindowsEvent` rows (WEF path) may be larger.
 
@@ -45,8 +45,9 @@ Assumed average billed size: **1.5 KB per Windows event** (to be measured with `
 | **Total billable** | | **≈ 15–180 MB/day ≈ 0.45–5.4 GB/month** |
 
 **Formula:** `monthly_cost ≈ GB_per_month × P_GB`, where `P_GB` is the combined Log Analytics +
-Sentinel pay-as-you-go price per GB in the chosen region (**not retrieved**). Illustrative only:
-at an assumed `P_GB` of USD 4–6, this is roughly **USD 2–35 per month** after the trial.
+Sentinel pay-as-you-go price per GB in the chosen region (**not retrieved**). Just to give an
+order of magnitude: at an assumed `P_GB` of USD 4–6, that is roughly **USD 2–35 per month**
+after the trial.
 
 Measure in Phase 2:
 
@@ -62,7 +63,7 @@ Usage
 
 | Trial | Terms | Plan |
 |---|---|---|
-| Microsoft Sentinel | First **10 GB/day** on the Analytics plan free for **31 days** after enabling Sentinel on a workspace; limited to 20 workspaces per tenant **[search]** | Enable only when Phase 2 can onboard telemetry the same week, so the trial covers telemetry tuning **and** first validations |
+| Microsoft Sentinel | First **10 GB/day** on the Analytics plan free for **31 days** after enabling Sentinel on a workspace; limited to 20 workspaces per tenant **[search]** | Enable only when Phase 2 can onboard telemetry in the same week, so the trial covers telemetry tuning **and** the first validations |
 | Entra ID P2 | 30-day trial when offered for the tenant **(verify availability)** | Start together with the Sentinel trial if sign-in detections are in scope |
 
 ## 4. Empirical licensing gates
@@ -83,8 +84,8 @@ Usage
 
 ### 4.2 Gate definitions
 
-Each gate is a test on the lab tenant in Phase 2. The result is recorded here and in the
-matrix, together with the date and the tenant's licence state.
+Each gate is a test on the lab tenant in Phase 2. The result gets written here and in the
+matrix, along with the date and the tenant's licence state.
 
 | Gate | Question | Why it is open | Method | Result |
 |---|---|---|---|---|
@@ -99,10 +100,10 @@ matrix, together with the date and the tenant's licence state.
 
 - A detection that depends on a gated table **must** list the gate in
   `prerequisites.licensing_gates` (validator-enforced).
-- While a gate is open, the detection's runs are INCONCLUSIVE (`LICENSING_GATE_OPEN`).
+- While a gate is open, runs of that detection are INCONCLUSIVE (`LICENSING_GATE_OPEN`).
 - **Gate G-LIC (before Phase 3 Entra detections):** LIC-001 and LIC-003 have been run on the lab
-  tenant and recorded. If LIC-001 fails on Free, the MVP's Entra detections require a P1/P2
-  licence or trial. That is a scope decision for the owner, not something to work around.
+  tenant and recorded. If LIC-001 fails on Free, the MVP's Entra detections need a P1/P2 licence
+  or trial. That's a scope decision for the owner, not something to work around.
 
 ## 5. Guardrails (to implement in Phase 1, before any ingestion)
 

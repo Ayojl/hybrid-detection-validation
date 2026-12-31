@@ -1,6 +1,6 @@
 # Scenarios
 
-Controlled adversary-emulation scenarios, one YAML file per scenario, plus executor, cleanup
+Controlled adversary-emulation scenarios: one YAML file per scenario, plus executor, cleanup
 and sweep scripts under `scenarios/scripts/`.
 
 - File name: exactly `SCN-<AD|ENTRA|HYB|AZ>-<nnn>.yml` or `SCN-...-<nnn>-<lowercase-slug>.yml`.

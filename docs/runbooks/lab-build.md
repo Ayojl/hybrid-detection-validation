@@ -1,10 +1,10 @@
 # Runbook: build the HDV lab from scratch
 
-> Operator runbook for an owner who has **no lab yet**. **Not executed yet.** Every step is
-> performed by the owner (🖥️); nothing here is automated, and no HDV script installs anything.
-> The target design is [lab-network.md](../lab-network.md) and [lab-requirements.md](../lab-requirements.md).
-> Product facts marked **(verify)** change often: confirm them on the vendor page you download from.
-> Wizard and menu labels may differ slightly between releases.
+> An operator runbook for an owner who has **no lab yet**. **Not executed yet.** Every step is
+> done by the owner; nothing here is automated, and no HDV script installs anything. The target
+> design is [lab-network.md](../lab-network.md) and [lab-requirements.md](../lab-requirements.md).
+> Product facts marked **(verify)** change often: confirm them on the vendor page you download
+> from. Wizard and menu labels may differ slightly between releases.
 
 ## 0. What you build, and in which order
 
@@ -74,7 +74,7 @@ commit or share it. Fill it in as you go (skeleton in §11).
 | B1 | **Lab IP range** (`LAB_CIDR`) | A private range that does **not** overlap your host LAN, the VMware NAT network (VMnet8) or any VPN you use. Pick it yourself; nothing in this project assumes one |
 | B2 | FW01, DC01, SYNC01, MGMT **addresses** | Inside `LAB_CIDR`. Static for FW01, DC01, SYNC01; MGMT static or a DHCP reservation (rule 1 needs a fixed address) |
 | B3 | **AD DNS domain name** and NetBIOS name | Not a single label, **not `.local`**. Microsoft's guidance is a subdomain of a domain you own. A non-routable name also works: users then sync as `@<tenant>.onmicrosoft.com` (discovery item D4). NetBIOS name ≤ 15 characters |
-| B4 | **Lab tenant source** | See §8. Never a university or employer tenant |
+| B4 | **Lab tenant source** | See §9. Never a university or employer tenant |
 | B5 | **Passwords** | Store every password in a password manager: FW01 root, local admins, DSRM, domain admin, VM encryption passwords, cloud admin. Never in Git, never in `lab.local.yml` |
 
 ## 2. Downloads (official sources only)
@@ -91,7 +91,7 @@ must plan rebuilds before they expire (§10).
 
 ## 3. Stage 0: VMware networks
 
-🖥️ VMware Workstation → **Edit → Virtual Network Editor** (administrator):
+In VMware Workstation, open **Edit → Virtual Network Editor** (as administrator):
 
 1. **Add Network** → choose an unused custom network, for example `VMnet10` (the name is an example).
 2. Type: **Host-only**.
@@ -105,13 +105,13 @@ On a Linux host the editor is `vmware-netcfg`; the settings are the same.
 
 ## 4. Stage 1: FW01
 
-🖥️ Create the VM:
+Create the VM:
 - guest OS: FreeBSD 64-bit (OPNsense is FreeBSD-based); 1–2 vCPU, 1–2 GB RAM, about 20 GB disk;
 - **network adapter 1: NAT (VMnet8)** → will be WAN;
 - **network adapter 2: Custom → VMnet10** → will be LAN;
 - remove the USB controller, sound card and printer.
 
-🖥️ Install OPNsense from the ISO, then on the FW01 console:
+Install OPNsense from the ISO, then on the FW01 console:
 1. **Assign interfaces**: WAN = the NIC on NAT, LAN = the NIC on VMnet10. Compare the MAC addresses with
    VM Settings → Network Adapter → Advanced so they are not swapped.
 2. **Set interface IP address** for LAN: `FW01_LAN_IP` with your prefix length. WAN stays on DHCP from VMware NAT.
@@ -119,14 +119,14 @@ On a Linux host the editor is `vmware-netcfg`; the settings are the same.
    first boot; reservations come in stage 3).
 4. Change the default root password (B5).
 
-⚠️ Until stage 3, OPNsense's default LAN rule allows everything, so **the lab is not isolated yet**.
+Until stage 3, OPNsense's default LAN rule allows everything, so **the lab is not isolated yet**.
 Do nothing in the lab except install MGMT and configure FW01.
 
-✅ Snapshot `S1-fw01-installed`.
+**Snapshot taken:** `S1-fw01-installed`.
 
 ## 5. Stage 2: MGMT
 
-🖥️ Create the VM: Windows 11 x64, **UEFI firmware**, 2 vCPU, 4 GB RAM, ≥ 64 GB disk,
+Create the VM: Windows 11 x64, **UEFI firmware**, 2 vCPU, 4 GB RAM, ≥ 64 GB disk,
 **one network adapter: Custom → VMnet10**.
 
 Windows 11 requires a TPM. In VMware Workstation a virtual TPM can only be added to an
@@ -134,13 +134,13 @@ Windows 11 requires a TPM. In VMware Workstation a virtual TPM can only be added
 **Hardware → Add → Trusted Platform Module**. The password is asked at every power-on;
 losing it loses the VM.
 
-🖥️ Install Windows 11 Enterprise (evaluation). Create a **local** administrator account
+Install Windows 11 Enterprise (evaluation). Create a **local** administrator account
 (during setup, choose the offline or domain-join option; the wording varies by release). MGMT gets
 an address from FW01's DHCP.
 
-🖥️ From MGMT, open `https://<FW01_LAN_IP>` and finish the OPNsense setup wizard.
+From MGMT, open `https://<FW01_LAN_IP>` and finish the OPNsense setup wizard.
 
-✅ Snapshot `S2-mgmt-installed`.
+**Snapshot taken:** `S2-mgmt-installed`.
 
 ## 6. Stage 3: FW01 rules and gate G-NET
 
@@ -184,17 +184,17 @@ choose to install Git there) and onto the host the same way. All checks are read
 
 Also confirm Windows activation on MGMT: `slmgr /dlv` (shows the remaining evaluation time).
 
-✅ Snapshot `S3-gnet-pass` (FW01 + MGMT).
+**Snapshot taken:** `S3-gnet-pass` (FW01 + MGMT).
 
 ## 7. Stage 4: DC01 (new single-domain forest)
 
 ### 7.1 Install
 
-🖥️ Create the VM: Windows Server 2025, UEFI, 2 vCPU, 4 GB RAM, one NIC on **VMnet10**. Install
+Create the VM: Windows Server 2025, UEFI, 2 vCPU, 4 GB RAM, one NIC on **VMnet10**. Install
 **Windows Server 2025 Standard Evaluation (Desktop Experience)**, or the edition without
 Desktop Experience (Server Core, 2 GB RAM) on a 16 GB host (§1.2).
 
-🖥️ In an elevated PowerShell on DC01:
+In an elevated PowerShell on DC01:
 
 ```powershell
 Rename-Computer -NewName "DC01" -Restart
@@ -243,7 +243,7 @@ Verify with `w32tm /query /status` and `Resolve-DnsName login.microsoftonline.co
 Create a dedicated lab admin account and add it to **Domain Admins**. Use it instead of the built-in
 Administrator. Keep its password in your password manager.
 
-✅ Snapshot `S4-dc01-forest` (FW01 + MGMT + DC01).
+**Snapshot taken:** `S4-dc01-forest` (FW01 + MGMT + DC01).
 
 ## 8. Stage 5: join MGMT, build SYNC01
 
@@ -261,15 +261,15 @@ Add-WindowsCapability -Online -Name "Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.
 
 ### 8.2 SYNC01
 
-🖥️ Create the VM: Windows Server 2025, UEFI, 2 vCPU, 6–8 GB RAM (Microsoft minimum 6 GB), ≥ 70 GB disk, one NIC on **VMnet10**.
+Create the VM: Windows Server 2025, UEFI, 2 vCPU, 6–8 GB RAM (Microsoft minimum 6 GB), ≥ 70 GB disk, one NIC on **VMnet10**.
 **Desktop Experience is mandatory**: Microsoft does not support Entra Connect on Server Core.
 Recommended: encryption + virtual TPM, as for MGMT (§5): Entra Connect can protect its
 certificate with the TPM (discovery item D16).
 
-🖥️ Install, rename to `SYNC01`, set the static address (gateway `FW01_LAN_IP`, DNS `DC01_IP`), join the domain
+Install, rename to `SYNC01`, set the static address (gateway `FW01_LAN_IP`, DNS `DC01_IP`), join the domain
 (`Add-Computer`, as above). **Do not install Entra Connect yet.**
 
-✅ Snapshot `S5-sync01-joined`.
+**Snapshot taken:** `S5-sync01-joined`.
 
 ## 9. Stage 6: dedicated lab tenant (online, from your computer)
 

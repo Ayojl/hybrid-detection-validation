@@ -6,10 +6,10 @@
 
 ## Context
 
-Licensing determines which telemetry exists at all. The Phase 0 review found that Microsoft's
-documentation (a) distinguishes **portal availability** from **Log Analytics export**, and
-(b) is contradictory or silent for several export cases. Guessing would either over-buy
-licences or build detections on telemetry that never arrives.
+Licensing decides which telemetry exists at all. The Phase 0 review found that Microsoft's
+documentation (a) treats **portal availability** and **Log Analytics export** as different
+things, and (b) is contradictory or silent for several export cases. Guessing would mean either
+over-buying licences or building detections on telemetry that never arrives.
 
 ## Decision
 
@@ -18,7 +18,7 @@ licences or build detections on telemetry that never arrives.
   (`documented` / `inferred` / `unresolved`) and the official sources.
 - **Unresolved or inferred requirements are empirical tests** (gates LIC-001 to LIC-006),
   defined in the matrix and in [cost-and-licensing.md](../cost-and-licensing.md#4-empirical-licensing-gates).
-  No conclusion is written until the test has run on the lab tenant.
+  No conclusion gets written until the test has run on the lab tenant.
 - **Explicit MVP licensing gates:** a detection depending on a gated table must list the gate in
   `prerequisites.licensing_gates`. The validator enforces this. While a gate is open, the
   detection's verdicts are INCONCLUSIVE (`LICENSING_GATE_OPEN`), never PASS or FAIL.
@@ -32,6 +32,6 @@ licences or build detections on telemetry that never arrives.
 ## Consequences
 
 - Sign-in-based detections need P1/P2 for interactive sign-in export (documented by the
-  Sentinel connector). Without it they remain a reported licensing gap.
+  Sentinel connector). Without it they stay a reported licensing gap.
 - If LIC-001 fails (no AuditLogs export on Free), most Entra detections in the MVP are blocked
-  until a licence or trial is available. This is the main licensing risk for the MVP.
+  until a licence or trial is available. That is the main licensing risk for the MVP.

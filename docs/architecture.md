@@ -1,16 +1,17 @@
 # Technical Architecture
 
 > **Status:** Phase 0 design (revision 2, after the Phase 0 review). **Nothing described here
-> is deployed.** Components are marked **implemented**, **planned** or **proposed**. Vendor
-> behaviour marked **(verify)** is unconfirmed. No Azure, Sentinel or KQL integration has been
-> tested.
+> is deployed.** Components are labelled **implemented**, **planned** or **proposed**. Vendor
+> behaviour marked **(verify)** has not been confirmed yet. No Azure, Sentinel or KQL integration
+> has been tested.
 
 ## 1. Purpose
 
-Continuously prove, with evidence, that detections for hybrid Active Directory and Microsoft
-Entra ID attacks work, and catch regressions when detections, telemetry or the platform change.
+Prove, over and over and with evidence, that detections for hybrid Active Directory and
+Microsoft Entra ID attacks actually work — and catch regressions when a detection, the
+telemetry or the platform changes.
 
-For each detection, the platform will repeatedly answer:
+For each detection, the platform should be able to answer:
 
 > *When this technique is executed in the isolated lab, does the expected telemetry arrive,
 > does the rule logic match it, and does Sentinel raise the alert within a bounded time?*
@@ -23,13 +24,13 @@ For each detection, the platform will repeatedly answer:
 
 ## 2. Design principles
 
-1. **Evidence over assertion.** Verdicts store the queries and rows that justify them. Maturity
-   is derived from evidence ([ADR-0014](adr/0014-maturity-derived-from-evidence.md)).
-2. **Separate telemetry gaps from detection gaps** ([ADR-0008](adr/0008-three-layer-verdict-model.md)).
+1. **Evidence over assertion.** Verdicts store the queries and rows that justify them.
+   Maturity is derived from evidence ([ADR-0014](adr/0014-maturity-derived-from-evidence.md)).
+2. **Telemetry gaps and detection gaps are not the same thing** ([ADR-0008](adr/0008-three-layer-verdict-model.md)).
 3. **Portal independence:** data-plane APIs only; incidents are validated separately
    ([ADR-0006](adr/0006-portal-independent-validation-engine.md)).
 4. **Tier 0 stays Tier 0:** the Azure control plane only touches DCs inside a dedicated Tier 0
-   subscription; otherwise WEF is used ([ADR-0011](adr/0011-tier0-arc-isolation-wef-fallback.md)).
+   subscription; without one, WEF is used ([ADR-0011](adr/0011-tier0-arc-isolation-wef-fallback.md)).
 5. **Isolation and fail-closed safety:** host-only network with a firewall VM; lab state blocks
    runs after any failed cleanup ([ADR-0012](adr/0012-lab-network-isolation.md),
    [ADR-0013](adr/0013-lab-state-cleanup-sweeper.md)).
@@ -117,19 +118,19 @@ Every lab VM reaches the internet only through FW01. Detailed flows are in
 lock → require CLEAN → plan → pre-flight → execute → cleanup → evaluate (L1→L2→L3) → incident check (if expected) → persist → report → unlock
 ```
 
-- **Lock and lab state:** acquire the run lock; refuse unless the lab is CLEAN.
-- **Plan:** resolve scenario ↔ detection pairs from YAML; refuse anything not lab-only.
-- **Pre-flight (fail closed):**
-  - tenant ID and AD domain match the local inventory;
+- **Lock and lab state:** take the run lock; refuse unless the lab is CLEAN.
+- **Plan:** match scenario ↔ detection pairs from the YAML; refuse anything that isn't lab-only.
+- **Pre-flight (fail closed):** check that
+  - the tenant ID and AD domain match the local inventory;
   - isolation checks are recent;
-  - every required table is fresh;
+  - every required table has fresh data;
   - the rule exists and is enabled;
   - licensing gates are closed;
-  - manual approval is given where required.
-- **Execute:** inject `HDV-<run_id>`; capture UTC timestamps and exit status.
-- **Cleanup:** always attempted. Any failure marks the lab DIRTY ([ADR-0013](adr/0013-lab-state-cleanup-sweeper.md)).
+  - manual approval has been given where it's required.
+- **Execute:** inject `HDV-<run_id>`; record UTC timestamps and the exit status.
+- **Cleanup:** always attempted. If it fails, the lab is marked DIRTY ([ADR-0013](adr/0013-lab-state-cleanup-sweeper.md)).
 - **Evaluate:** poll with backoff until the detection's timeout.
-- **Incident check:** only if `validation.incident.expected`; reported separately.
+- **Incident check:** only when `validation.incident.expected`; reported on its own.
 - **Persist:** SQLite (`runs`, `executions`, `layer_evidence`, `verdicts`, `incident_checks`).
 - **Report:** Markdown/HTML, ATT&CK layer, maturity derived from evidence.
 
@@ -138,21 +139,21 @@ lock → require CLEAN → plan → pre-flight → execute → cleanup → evalu
 | Code | Meaning |
 |---|---|
 | `LAB_NOT_CLEAN` | Lab state is DIRTY, UNINITIALISED or unreadable |
-| `PREFLIGHT_TENANT_MISMATCH` | Credentials point to a tenant or domain not in the lab inventory (run aborted) |
-| `PREFLIGHT_ISOLATION` | Isolation readiness checks missing, stale or failing |
+| `PREFLIGHT_TENANT_MISMATCH` | Credentials point to a tenant or domain that isn't in the lab inventory (run aborted) |
+| `PREFLIGHT_ISOLATION` | Isolation readiness checks are missing, stale or failing |
 | `PREFLIGHT_TELEMETRY_STALE` | A required table has no recent data |
 | `PREFLIGHT_RULE_MISSING` | Rule not deployed or disabled |
 | `LICENSING_GATE_OPEN` | The detection depends on an unresolved licensing gate |
-| `EXECUTION_ERROR` | Scenario failed to run (for example, blocked by antivirus) |
+| `EXECUTION_ERROR` | Scenario failed to run (blocked by antivirus, for example) |
 | `L1_TIMEOUT` | Expected raw events never arrived |
 | `INGESTION_CAPPED` | Workspace daily cap reached |
 | `ADAPTER_ERROR` | Alert-source API error or throttling |
 
 ### 5.3 Defender portal compatibility
 
-Alert evidence comes from `SecurityAlert` (data plane), which is independent of the portal and
-of incident creation. Incident creation is an explicit per-rule property and is validated only
-when expected. A Graph security API adapter is planned post-MVP
+Alert evidence comes from `SecurityAlert` (data plane), which doesn't depend on the portal or
+on incident creation. Incident creation is an explicit per-rule property and is validated only
+when it's expected. A Graph security API adapter is planned post-MVP
 ([ADR-0006](adr/0006-portal-independent-validation-engine.md)).
 
 ## 6. Identities, OIDC and Azure permissions
@@ -167,11 +168,11 @@ when expected. A Graph security API adapter is planned post-MVP
 | Scenario identities | Entra/Azure scenarios | Lab objects tagged HDV | Minimal per scenario (`required_permissions`) | Planned |
 | Entra Connect | SYNC01 | AD forest / tenant | Connector account (PHS replication rights); application identity with certificate | Planned |
 
-**OIDC rules (Phase 5), several enforced now by `tests/test_workflows.py`:**
+**OIDC rules (Phase 5) — several are already enforced by `tests/test_workflows.py`:**
 - Federated credentials are bound to a GitHub **environment** subject
   (`repo:<owner>/<repo>:environment:hdv-evaluate`), never to a branch wildcard or `pull_request`.
-- `id-token: write` appears only at **job** level, on jobs with an `environment` and never
-  triggered by `pull_request`. Workflow-level permissions are `contents: read`.
+- `id-token: write` only appears at **job** level, on jobs that have an `environment` and are
+  never triggered by `pull_request`. Workflow-level permissions stay at `contents: read`.
 - Roles are assigned at **workspace resource scope**, not at resource group or subscription scope.
 - **No CI identity has any role in the Tier 0 subscription or on Arc resources**
   ([ADR-0011](adr/0011-tier0-arc-isolation-wef-fallback.md)).

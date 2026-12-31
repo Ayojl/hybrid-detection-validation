@@ -2,9 +2,9 @@
 
 > **Selected architecture:** Entra Connect Sync **≥ 2.6.84.0** with **application-based
 > authentication** on SYNC01, a dedicated member server
-> ([ADR-0003](adr/0003-entra-connect-sync-dedicated-member-server.md)). Cloud Sync is documented
-> in §7 as an alternative only. **Nothing here has been installed.** Statements marked
-> **(verify)** must be confirmed on the installed version.
+> ([ADR-0003](adr/0003-entra-connect-sync-dedicated-member-server.md)). Cloud Sync is only
+> documented in §7 as an alternative. **Nothing here has been installed yet.** Statements marked
+> **(verify)** need to be confirmed on the installed version.
 
 ## 1. Mandatory requirements (Microsoft, read 2026-11-11)
 
@@ -40,10 +40,10 @@
 | ADSync service account (VSA) | SYNC01 | Runs the sync engine | SYNC01 is Tier 0 |
 | **Entra Connect application** | Entra ID (single-tenant application + service principal) | Directory synchronisation | Authenticates with a certificate. Private key in the `CURRENT_USER` store, protected by the TPM when available, otherwise by the software key storage provider as non-exportable |
 
-**Certificates and private keys are never stored in Git.** `.gitignore` blocks `*.pfx`,
-`*.p12`, `*.pem`, `*.key`, `*.cer` and `*.crt`; gitleaks rules detect PEM key blocks and
-base64 PKCS#12 blobs. The BYOC/BYOA options (owner-managed certificate or application) are not
-used unless a later ADR decides otherwise.
+**Certificates and private keys never go into Git.** `.gitignore` blocks `*.pfx`, `*.p12`,
+`*.pem`, `*.key`, `*.cer` and `*.crt`, and gitleaks rules catch PEM key blocks and base64 PKCS#12
+blobs. The BYOC/BYOA options (owner-managed certificate or application) stay unused unless a
+later ADR decides otherwise.
 
 ## 4. Configuration as code: what is realistically possible
 
@@ -76,7 +76,7 @@ used unless a later ADR decides otherwise.
 | (hunting) | Interactive logons to SYNC01 by accounts outside the Tier 0 admin group | 4624 on SYNC01 |
 
 The legacy design (sign-ins of the `Sync_*` user in `SigninLogs`) is **obsolete**: that account
-type is being retired with legacy authentication.
+type is being retired along with legacy authentication.
 
 ## 7. Alternative: Microsoft Entra Cloud Sync (not selected)
 
@@ -90,5 +90,5 @@ type is being retired with legacy authentication.
 | Logs | ADSync events on the server; AuditLogs; application sign-ins | `AADProvisioningLogs` (gate LIC-005) + AuditLogs |
 | Detection-engineering value | Rich on-premises Tier 0 surface | Different, smaller surface |
 
-**Why not switched:** the owner selected Connect Sync. A migration to Cloud Sync would require a
+**Why we didn't switch:** the owner selected Connect Sync. Moving to Cloud Sync would need a
 superseding ADR.

@@ -1,6 +1,6 @@
 # Workload Terraform root module (Phase 1)
 
-This is the **only** Terraform root module that CI can `plan`. It deploys into the **workload (lab) subscription** and is scoped to lab-only resources.
+This is the **only** Terraform root module CI is allowed to `plan`. It deploys into the **workload (lab) subscription** and only creates lab-scoped resources.
 
 ## What it creates
 
@@ -14,7 +14,7 @@ This is the **only** Terraform root module that CI can `plan`. It deploys into t
 | `azurerm_monitor_data_collection_rule.wef_windows_event` | Conditional on `enable_wef_dcr` (WEC01 only) |
 | `azurerm_monitor_action_group.budget` + `azurerm_consumption_budget_subscription.hdv` | 50/80/90/100% alerts (Actual + Forecasted) |
 
-No Defender plans, no `azurerm_security_center_subscription_pricing`, no Arc resources for DC01/SYNC01 (those belong in `../tier0/` only if a dedicated Tier 0 subscription exists).
+No Defender plans, no `azurerm_security_center_subscription_pricing`, no Arc resources for DC01/SYNC01 (those belong in `../tier0/`, and only if a dedicated Tier 0 subscription exists).
 
 ## Usage (plan-only)
 
@@ -34,18 +34,18 @@ terraform plan -out tfplan
 # Review the plan. Do NOT `apply` without explicit owner approval on the PR.
 ```
 
-Backend is local for Phase 1. To use Azure Storage (D10), uncomment the `backend "azurerm"` block in `versions.tf` and create the state storage separately (never in this module).
+The backend is local for Phase 1. If you want Azure Storage state (D10), uncomment the `backend "azurerm"` block in `versions.tf` and create the state storage separately (never in this module).
 
 ## CI
 
-`validate` workflow runs on every PR:
+The `validate` workflow runs on every PR:
 
 * `terraform fmt -check -recursive`
 * `terraform init -backend=false` + `terraform validate` for `workload/` and `tier0/` (tier0 is empty, so init/validate succeeds trivially)
 * `tflint --init --recursive` (rules in `../.tflint.hcl`)
 * `checkov -d . --framework terraform --quiet --compact` (IaC security scan, soft-fail)
 
-No `plan` or `apply` runs in CI - no credentials.
+No `plan` or `apply` runs in CI — there are no credentials for it.
 
 ## Destroy
 
